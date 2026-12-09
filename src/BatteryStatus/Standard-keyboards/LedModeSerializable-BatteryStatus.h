@@ -139,7 +139,7 @@ public:
       {
         // Calculate the range for this key
         uint8_t rangeStart = (i - 1) * 10 + 1;  // e.g., key 10: 91
-        uint8_t rangeEnd = i * 10;              // e.g., key 10: 100
+//        uint8_t rangeEnd = i * 10;              // e.g., key 10: 100
         uint8_t greenThreshold = rangeStart + 5; // e.g., key 10: 96
         
         if (batteryLevel >= greenThreshold)

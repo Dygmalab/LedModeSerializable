@@ -76,10 +76,90 @@ public:
 #endif
 
 #ifdef KEYSCANNER
-  void update() override
+
+  void update_left()
   {
     uint16_t led_pos;
 
+    if constexpr ( BT_NUM_COLS_LEFT < BT_CHANNEL_COUNT + 1 )
+    {
+        return;
+    }
+
+    LEDManagement::set_led_at(yellow, 0);
+    for (uint8_t i = 0; i < BT_CHANNEL_COUNT; ++i)
+    {
+      led_pos = i + 1;
+
+      LEDManagement::set_led_at(key_color[i], led_pos);
+      if (is_paired[i] == 1)
+      {
+        LEDManagement::set_led_at(red, led_pos + BT_NUM_COLS_LEFT);
+      }
+      else
+      {
+        LEDManagement::set_led_at(ledOff, led_pos + BT_NUM_COLS_LEFT);
+      }
+    }
+
+    if (connected_channel_id_ != NOT_CONNECTED && connected_channel_id_ < 5)
+    {
+      led_pos = connected_channel_id_ + 1;
+
+      LEDManagement::set_led_at(green, led_pos);
+      LEDManagement::set_led_at(red, led_pos + BT_NUM_COLS_LEFT);
+    }
+    if (advertising_id != NOT_ON_ADVERTISING)
+    {
+      led_pos = advertising_id + 1;
+
+      breathe(led_pos);
+      setUnderglowLEDS_left();
+    }
+  }
+
+  void update_right()
+  {
+    uint16_t led_pos;
+
+    if constexpr ( BT_NUM_COLS_RIGHT < BT_CHANNEL_COUNT + 1 )
+    {
+        return;
+    }
+
+    LEDManagement::set_led_at(yellow, BT_NUM_COLS_RIGHT - 1);
+    for (int i = 0; i < BT_CHANNEL_COUNT; i++)
+    {
+      led_pos = BT_NUM_COLS_RIGHT - i - 2;
+
+      LEDManagement::set_led_at(key_color[i], led_pos);
+      if (is_paired[i] == 1)
+      {
+        LEDManagement::set_led_at(red, led_pos + BT_NUM_COLS_RIGHT);
+      }
+      else
+      {
+        LEDManagement::set_led_at(ledOff, led_pos + BT_NUM_COLS_RIGHT);
+      }
+    }
+    if (connected_channel_id_ != NOT_CONNECTED && connected_channel_id_ < 5)
+    {
+      led_pos = BT_NUM_COLS_RIGHT - connected_channel_id_ - 2;
+
+      LEDManagement::set_led_at(green, led_pos);
+      LEDManagement::set_led_at(red, led_pos + BT_NUM_COLS_RIGHT);
+    }
+    if (advertising_id != NOT_ON_ADVERTISING)
+    {
+      led_pos = BT_NUM_COLS_RIGHT - advertising_id - 2;
+
+      breathe(led_pos);
+      setUnderglowLEDS_right();
+    }
+  }
+
+  void update() override
+  {
     for (int i = 0; i < BT_CHANNEL_COUNT; i++)
     {                                         // Iterate through each bit
       bool bit = (paired_channels_ >> i) & 0x01; // Read the bit at position i using shift and AND
@@ -97,68 +177,11 @@ public:
     }
     if (KsConfig::get_side())
     { // Right side
-      LEDManagement::set_led_at(yellow, BT_NUM_COLS_RIGHT - 1);
-      for (int i = 0; i < BT_CHANNEL_COUNT; i++)
-      {
-        led_pos = BT_NUM_COLS_RIGHT - i - 2;
-
-        LEDManagement::set_led_at(key_color[i], led_pos);
-        if (is_paired[i] == 1)
-        {
-          LEDManagement::set_led_at(red, led_pos + BT_NUM_COLS_RIGHT);
-        }
-        else
-        {
-          LEDManagement::set_led_at(ledOff, led_pos + BT_NUM_COLS_RIGHT);
-        }
-      }
-      if (connected_channel_id_ != NOT_CONNECTED && connected_channel_id_ < 5)
-      {
-        led_pos = BT_NUM_COLS_RIGHT - connected_channel_id_ - 2;
-
-        LEDManagement::set_led_at(green, led_pos);
-        LEDManagement::set_led_at(red, led_pos + BT_NUM_COLS_RIGHT);
-      }
-      if (advertising_id != NOT_ON_ADVERTISING)
-      {
-        led_pos = BT_NUM_COLS_RIGHT - advertising_id - 2;
-
-        breathe(led_pos);
-        setUnderglowLEDS(KsConfig::UG_LEDS_RIGHT);
-      }
+      update_right();
     }
     else
     { // Left side
-      LEDManagement::set_led_at(yellow, 0);
-      for (uint8_t i = 0; i < BT_CHANNEL_COUNT; ++i)
-      {
-        led_pos = i + 1;
-
-        LEDManagement::set_led_at(key_color[i], led_pos);
-        if (is_paired[i] == 1)
-        {
-          LEDManagement::set_led_at(red, led_pos + BT_NUM_COLS_LEFT);
-        }
-        else
-        {
-          LEDManagement::set_led_at(ledOff, led_pos + BT_NUM_COLS_LEFT);
-        }
-      }
-
-      if (connected_channel_id_ != NOT_CONNECTED && connected_channel_id_ < 5)
-      {
-        led_pos = connected_channel_id_ + 1;
-
-        LEDManagement::set_led_at(green, led_pos);
-        LEDManagement::set_led_at(red, led_pos + BT_NUM_COLS_LEFT);
-      }
-      if (advertising_id != NOT_ON_ADVERTISING)
-      {
-        led_pos = advertising_id + 1;
-
-        breathe(led_pos);
-        setUnderglowLEDS(KsConfig::UG_LEDS_LEFT);
-      }
+      update_left();
     }
     if (erease_done)
     {
@@ -231,6 +254,26 @@ public:
       }
     }
 
+  void setUnderglowLEDS_left( void )
+  {
+    if constexpr ( KsConfig::UG_LEDS_LEFT == 0 )
+    {
+      return;
+    }
+
+    setUnderglowLEDS(KsConfig::UG_LEDS_LEFT);
+  }
+
+  void setUnderglowLEDS_right( void )
+  {
+    if constexpr ( KsConfig::UG_LEDS_RIGHT == 0 )
+    {
+      return;
+    }
+
+    setUnderglowLEDS(KsConfig::UG_LEDS_RIGHT);
+  }
+
   void breathe(uint8_t led_pos)
   {
     uint8_t i = ((uint16_t)hal_mcu_systim_ms_get(hal_mcu_systim_counter_get())) >> 3;
@@ -282,8 +325,8 @@ private:
   static constexpr KsConfig::color_t ledOff = {0, 0, 0};
 #endif
 
-  std::vector<KsConfig::color_t> key_color{BT_CHANNEL_COUNT};
-  std::vector<uint8_t> is_paired{BT_CHANNEL_COUNT};
+  std::array<KsConfig::color_t, BT_CHANNEL_COUNT> key_color{};
+  std::array<uint8_t, BT_CHANNEL_COUNT> is_paired{};
   uint8_t underglow_led_id = 0;
 #endif
 };
