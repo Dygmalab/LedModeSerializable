@@ -282,8 +282,8 @@ private:
   static constexpr KsConfig::color_t ledOff = {0, 0, 0};
 #endif
 
-  std::vector<KsConfig::color_t> key_color{BT_CHANNEL_COUNT};
-  std::vector<uint8_t> is_paired{BT_CHANNEL_COUNT};
+  std::array<KsConfig::color_t, BT_CHANNEL_COUNT> key_color{};
+  std::array<uint8_t, BT_CHANNEL_COUNT> is_paired{};
   uint8_t underglow_led_id = 0;
 #endif
 };
